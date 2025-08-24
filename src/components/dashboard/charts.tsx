@@ -1,6 +1,9 @@
+
 "use client"
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import {
@@ -17,14 +20,10 @@ import {
   type ChartConfig
 } from "@/components/ui/chart"
 
-const generateDepartmentData = () => [
-    { department: "Engenharia", employees: Math.floor(Math.random() * 80) + 20 },
-    { department: "Vendas", employees: Math.floor(Math.random() * 80) + 20 },
-    { department: "Marketing", employees: Math.floor(Math.random() * 80) + 20 },
-    { department: "RH", employees: Math.floor(Math.random() * 80) + 20 },
-    { department: "Suporte", employees: Math.floor(Math.random() * 80) + 20 },
-    { department: "Produto", employees: Math.floor(Math.random() * 80) + 20 },
-  ];
+interface DepartmentData {
+  department: string;
+  employees: number;
+}
   
 const chartConfig = {
   employees: {
@@ -34,10 +33,23 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function Charts() {
-  const [departmentData, setDepartmentData] = React.useState<any[]>([]);
+  const [departmentData, setDepartmentData] = useState<DepartmentData[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  React.useEffect(() => {
-    setDepartmentData(generateDepartmentData());
+  useEffect(() => {
+    const fetchChartData = async () => {
+      try {
+        setLoading(true);
+        const querySnapshot = await getDocs(collection(db, "departments"));
+        const data = querySnapshot.docs.map(doc => doc.data() as DepartmentData);
+        setDepartmentData(data);
+      } catch (error) {
+        console.error("Error fetching department data: ", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchChartData();
   }, []);
 
   return (
@@ -47,32 +59,40 @@ export function Charts() {
         <CardDescription>Distribuição de colaboradores nos principais departamentos.</CardDescription>
       </CardHeader>
       <CardContent className="pl-2">
-        <ChartContainer config={chartConfig} className="h-[350px] w-full">
-          <BarChart accessibilityLayer data={departmentData}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="department"
-              tickLine={false}
-              tickMargin={10}
-              axisLine={false}
-              stroke="hsl(var(--muted-foreground))"
-              fontSize={12}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              stroke="hsl(var(--muted-foreground))"
-              fontSize={12}
-              tickFormatter={(value) => `${value}`}
-            />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator="dot" />}
-            />
-            <Bar dataKey="employees" fill="var(--color-employees)" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ChartContainer>
+        {loading ? (
+          <div className="h-[350px] w-full flex items-center justify-center">
+            <div className="h-full w-full animate-pulse bg-muted/50 rounded-lg" />
+          </div>
+        ) : (
+          <ChartContainer config={chartConfig} className="h-[350px] w-full">
+            <BarChart accessibilityLayer data={departmentData}>
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="department"
+                tickLine={false}
+                tickMargin={10}
+                axisLine={false}
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={12}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={12}
+                tickFormatter={(value) => `${value}`}
+              />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent indicator="dot" />}
+              />
+              <Bar dataKey="employees" fill="var(--color-employees)" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   )
 }
+
+    
