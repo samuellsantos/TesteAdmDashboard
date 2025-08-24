@@ -17,47 +17,41 @@ import {
   type ChartConfig
 } from "@/components/ui/chart"
 
-const generateOverviewData = () => [
-    { month: "Jan", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Feb", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Mar", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Apr", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "May", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Jun", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Jul", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Aug", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Sep", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Oct", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Nov", total: Math.floor(Math.random() * 5000) + 1000 },
-    { month: "Dec", total: Math.floor(Math.random() * 5000) + 1000 },
+const generateDepartmentData = () => [
+    { department: "Engenharia", employees: Math.floor(Math.random() * 80) + 20 },
+    { department: "Vendas", employees: Math.floor(Math.random() * 80) + 20 },
+    { department: "Marketing", employees: Math.floor(Math.random() * 80) + 20 },
+    { department: "RH", employees: Math.floor(Math.random() * 80) + 20 },
+    { department: "Suporte", employees: Math.floor(Math.random() * 80) + 20 },
+    { department: "Produto", employees: Math.floor(Math.random() * 80) + 20 },
   ];
   
 const chartConfig = {
-  total: {
-    label: "Revenue",
+  employees: {
+    label: "Colaboradores",
     color: "hsl(var(--chart-1))",
   },
 } satisfies ChartConfig
 
 export function Charts() {
-  const [overviewData, setOverviewData] = React.useState<any[]>([]);
+  const [departmentData, setDepartmentData] = React.useState<any[]>([]);
 
   React.useEffect(() => {
-    setOverviewData(generateOverviewData());
+    setDepartmentData(generateDepartmentData());
   }, []);
 
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Revenue Overview</CardTitle>
-        <CardDescription>Your business performance over the last year.</CardDescription>
+        <CardTitle>Colaboradores por Departamento</CardTitle>
+        <CardDescription>Distribuição de colaboradores nos principais departamentos.</CardDescription>
       </CardHeader>
       <CardContent className="pl-2">
         <ChartContainer config={chartConfig} className="h-[350px] w-full">
-          <BarChart accessibilityLayer data={overviewData}>
+          <BarChart accessibilityLayer data={departmentData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              dataKey="month"
+              dataKey="department"
               tickLine={false}
               tickMargin={10}
               axisLine={false}
@@ -69,13 +63,13 @@ export function Charts() {
               axisLine={false}
               stroke="hsl(var(--muted-foreground))"
               fontSize={12}
-              tickFormatter={(value) => `$${value / 1000}K`}
+              tickFormatter={(value) => `${value}`}
             />
             <ChartTooltip
               cursor={false}
               content={<ChartTooltipContent indicator="dot" />}
             />
-            <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="employees" fill="var(--color-employees)" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ChartContainer>
       </CardContent>
